@@ -14,6 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { OAuth2Client } from 'google-auth-library';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 import { UsersService } from '../users/users.service';
 import { EmailService } from '../email/email.service';
 import { User } from '../users/entities/user.entity';
@@ -36,6 +37,12 @@ export class AuthService {
     this.googleClient = new OAuth2Client(
       this.configService.get<string>('GOOGLE_CLIENT_ID'),
     );
+  }
+
+  private generateTokens(payload: any) {
+    const access_token = this.jwtService.sign(payload);
+    const refresh_token = crypto.randomBytes(64).toString('hex');
+    return { access_token, refresh_token };
   }
 
   async register(registerDto: RegisterDto) {
@@ -102,7 +109,8 @@ export class AuthService {
 
     // Generate JWT token
     const payload = { sub: user.id, email: user.email, role: user.role, hospital_id: user.hospital_id };
-    const access_token = this.jwtService.sign(payload);
+    const { access_token, refresh_token } = this.generateTokens(payload);
+    await this.usersService.update(user.id, { refresh_token } as any);
 
     // Xóa OTP khỏi cache
     await this.cacheManager.del(`reg_otp_${email}`);
@@ -113,6 +121,7 @@ export class AuthService {
     return {
       user: userWithoutPassword,
       access_token,
+      refresh_token,
     };
   }
 
@@ -168,7 +177,8 @@ export class AuthService {
       role: user.role, 
       hospital_id: hospital_id
     };
-    const access_token = this.jwtService.sign(payload);
+    const { access_token, refresh_token } = this.generateTokens(payload);
+    await this.usersService.update(user.id, { refresh_token } as any);
 
     // Return user without password
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -176,6 +186,7 @@ export class AuthService {
     return {
       user: userWithoutPassword,
       access_token,
+      refresh_token,
     };
   }
 
@@ -391,12 +402,15 @@ export class AuthService {
             is_email_verified: true,
           } as any);
         }
-        
         // Trả về token
         const payload = { sub: existingUser.id, email: existingUser.email, role: existingUser.role, hospital_id: existingUser.hospital_id };
+        const { access_token, refresh_token } = this.generateTokens(payload);
+        await this.usersService.update(existingUser.id, { refresh_token } as any);
+
         return {
           user: this.sanitizeUser(existingUser),
-          access_token: this.jwtService.sign(payload),
+          access_token,
+          refresh_token,
         };
       }
     }
@@ -419,10 +433,32 @@ export class AuthService {
 
     // Trả về token
     const payload = { sub: user.id, email: user.email, role: user.role, hospital_id: user.hospital_id };
+    const { access_token, refresh_token } = this.generateTokens(payload);
+    await this.usersService.update(user.id, { refresh_token } as any);
+
     return {
       user: this.sanitizeUser(user),
-      access_token: this.jwtService.sign(payload),
+      access_token,
+      refresh_token,
     };
+  }
+
+  async refreshToken(oldRefreshToken: string) {
+    if (!oldRefreshToken) {
+      throw new UnauthorizedException('Không tìm thấy refresh token');
+    }
+
+    const user = await this.usersService.findByRefreshToken(oldRefreshToken);
+    if (!user) {
+      throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi');
+    }
+
+    const payload = { sub: user.id, email: user.email, role: user.role, hospital_id: user.hospital_id };
+    const { access_token, refresh_token } = this.generateTokens(payload);
+    
+    await this.usersService.update(user.id, { refresh_token } as any);
+
+    return { access_token, refresh_token };
   }
 
   private sanitizeUser(user: User) {

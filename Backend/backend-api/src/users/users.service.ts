@@ -105,6 +105,12 @@ export class UsersService {
     });
   }
 
+  async findByRefreshToken(refresh_token: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { refresh_token },
+    });
+  }
+
   async findFirstHospitalAdmin(): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { role: 'admin_hospital' },

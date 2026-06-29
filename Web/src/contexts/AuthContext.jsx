@@ -29,6 +29,7 @@ export const AuthProvider = ({ children }) => {
       const response = await apiLogin(credentials);
       const userData = response.user;
       const token = response.access_token;
+      const refreshToken = response.refresh_token;
 
       // Chuẩn hóa dữ liệu user cho frontend (dùng fullName thay vì full_name)
       const normalizedUser = {
@@ -44,9 +45,11 @@ export const AuthProvider = ({ children }) => {
       // Store token and user data
       if (rememberMe) {
         localStorage.setItem("token", token);
+        if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
         localStorage.setItem("user", JSON.stringify(normalizedUser));
       } else {
         sessionStorage.setItem("token", token);
+        if (refreshToken) sessionStorage.setItem("refresh_token", refreshToken);
         sessionStorage.setItem("user", JSON.stringify(normalizedUser));
       }
 
@@ -69,6 +72,7 @@ export const AuthProvider = ({ children }) => {
       };
 
       localStorage.setItem("token", data.access_token);
+      if (data.refresh_token) localStorage.setItem("refresh_token", data.refresh_token);
       localStorage.setItem("user", JSON.stringify(userData));
       setUser(userData);
       setIsAuthenticated(true);
@@ -83,8 +87,10 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("refresh_token");
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
+    sessionStorage.removeItem("refresh_token");
   };
 
   const register = async (userData) => {
@@ -106,6 +112,7 @@ export const AuthProvider = ({ children }) => {
       const response = await apiRegister(registerData);
       const userFromApi = response.user;
       const token = response.access_token;
+      const refreshToken = response.refresh_token;
 
       const normalizedUser = {
         ...userFromApi,
@@ -122,6 +129,7 @@ export const AuthProvider = ({ children }) => {
 
       // Store token and user data
       localStorage.setItem("token", token);
+      if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
       localStorage.setItem("user", JSON.stringify(normalizedUser));
 
       return { user: normalizedUser, token };
