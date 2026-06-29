@@ -37,9 +37,42 @@ class DioClient {
         onResponse: (response, handler) {
           return handler.next(response);
         },
-        onError: (DioException e, handler) {
-          // Xử lý lỗi toàn cục
-          // Ví dụ: Token hết hạn (401), hiển thị thông báo, v.v.
+        onError: (DioException e, handler) async {
+          if (e.response?.statusCode == 401) {
+            final prefs = await SharedPreferences.getInstance();
+            final refreshToken = prefs.getString('refresh_token');
+
+            if (refreshToken != null && !e.requestOptions.path.contains('/auth/refresh')) {
+              try {
+                final refreshDio = Dio(BaseOptions(baseUrl: Env.baseUrl));
+                final response = await refreshDio.post(
+                  '/auth/refresh',
+                  data: {'refresh_token': refreshToken},
+                );
+
+                if (response.statusCode == 200 || response.statusCode == 201) {
+                  final newAccessToken = response.data['access_token'];
+                  final newRefreshToken = response.data['refresh_token'];
+
+                  await prefs.setString('auth_token', newAccessToken);
+                  await prefs.setString('refresh_token', newRefreshToken);
+
+                  // Retry the original request
+                  e.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
+                  final retryResponse = await _dio.fetch(e.requestOptions);
+                  return handler.resolve(retryResponse);
+                }
+              } catch (_) {
+                await prefs.remove('auth_token');
+                await prefs.remove('refresh_token');
+                await prefs.remove('app_user');
+              }
+            } else {
+              await prefs.remove('auth_token');
+              await prefs.remove('refresh_token');
+              await prefs.remove('app_user');
+            }
+          }
           return handler.next(e);
         },
       ),

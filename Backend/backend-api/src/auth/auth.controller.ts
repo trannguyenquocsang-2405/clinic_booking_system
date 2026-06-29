@@ -12,6 +12,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { SocialLoginDto } from './dto/social-login.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RequestResetDto } from './dto/request-reset.dto';
 import { VerifyResetDto } from './dto/verify-reset.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -48,6 +49,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async socialLogin(@Body() socialLoginDto: SocialLoginDto) {
     return await this.authService.socialLogin(socialLoginDto);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+    return await this.authService.refreshToken(refreshTokenDto.refresh_token);
   }
 
   @Post('request-reset')

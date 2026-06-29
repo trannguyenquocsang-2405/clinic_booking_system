@@ -4,9 +4,19 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'body-parser';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Áp dụng Global ValidationPipe khắt khe để bảo mật Input (chống Data Pollution, NoSQL/SQL Injection)
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Tự động vứt bỏ các trường rác không nằm trong DTO
+      forbidNonWhitelisted: true, // Chặn request (báo lỗi 400) nếu cố tình gửi các trường rác
+      transform: true, // Tự động ép kiểu theo khai báo DTO
+    }),
+  );
 
   // Chuẩn hóa lỗi trả về (Global Exception Filter)
   app.useGlobalFilters(new AllExceptionsFilter());

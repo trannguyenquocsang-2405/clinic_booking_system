@@ -16,8 +16,9 @@ class AuthRepoImpl implements IAuthRepository {
     final response = await remoteDataSource.login(email, password);
     final userModel = UserModel.fromJson(response['user']);
     final token = response['access_token'];
+    final refreshToken = response['refresh_token'];
 
-    await _saveLocalSession(userModel, token);
+    await _saveLocalSession(userModel, token, refreshToken);
     return userModel;
   }
 
@@ -26,8 +27,9 @@ class AuthRepoImpl implements IAuthRepository {
     final response = await remoteDataSource.register(email, password, fullName, otp);
     final userModel = UserModel.fromJson(response['user']);
     final token = response['access_token'];
+    final refreshToken = response['refresh_token'];
 
-    await _saveLocalSession(userModel, token);
+    await _saveLocalSession(userModel, token, refreshToken);
     return userModel;
   }
 
@@ -45,6 +47,7 @@ class AuthRepoImpl implements IAuthRepository {
 
     await prefs.remove('app_user');
     await prefs.remove('auth_token'); // Make sure to match the key used in DioClient
+    await prefs.remove('refresh_token');
   }
 
   @override
@@ -70,10 +73,13 @@ class AuthRepoImpl implements IAuthRepository {
     }
   }
 
-  Future<void> _saveLocalSession(UserModel user, String token) async {
+  Future<void> _saveLocalSession(UserModel user, String token, String? refreshToken) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('app_user', jsonEncode(user.toJson()));
     await prefs.setString('auth_token', token); // Key must match DioClient header retrieval
+    if (refreshToken != null) {
+      await prefs.setString('refresh_token', refreshToken);
+    }
 
     await syncFcmToken();
   }

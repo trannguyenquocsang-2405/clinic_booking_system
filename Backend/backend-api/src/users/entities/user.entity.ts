@@ -105,6 +105,9 @@ export class User {
   @Column({ type: 'simple-json', nullable: true })
   notification_settings: any;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  refresh_token: string;
+
   @CreateDateColumn()
   created_at: Date;
 

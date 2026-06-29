@@ -23,7 +23,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
           configService.get<string>('JWT_SECRET') ||
           'your-secret-key-change-in-production',
         signOptions: {
-          expiresIn: '7d',
+          expiresIn: '1h',
         },
       }),
       inject: [ConfigService],
