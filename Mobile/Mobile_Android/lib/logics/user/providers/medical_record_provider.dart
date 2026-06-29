@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/medical_record.dart';
+import '../domain/repositories/medical_record_repository.dart';
 
 class MedicalRecordProvider extends ChangeNotifier {
-
-  MedicalRecordProvider();
+  final MedicalRecordRepository repository;
+  
+  MedicalRecordProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
+  Future<List<dynamic>> fetchMyRecords() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchMyRecords();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<Map<String, dynamic>?> fetchRecordByAppointment(int appointmentId) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchRecordByAppointment(appointmentId);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

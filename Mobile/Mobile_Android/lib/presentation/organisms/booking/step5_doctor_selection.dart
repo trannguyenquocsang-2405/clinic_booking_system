@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/image_helper.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:intl/intl.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/doctor_service.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import 'package:provider/provider.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
 
 class Step5DoctorSelection extends StatefulWidget {
   final String cityName;
@@ -42,7 +40,7 @@ class Step5DoctorSelection extends StatefulWidget {
 }
 
 class _Step5DoctorSelectionState extends State<Step5DoctorSelection> {
-  final DoctorService _doctorService = DoctorService();
+  
   List<dynamic> _doctors = [];
   bool _isLoading = true;
 
@@ -58,7 +56,7 @@ class _Step5DoctorSelectionState extends State<Step5DoctorSelection> {
   Future<void> _loadDoctors() async {
     setState(() => _isLoading = true);
     try {
-      final data = await _doctorService.fetchDoctors(
+      final data = await context.read<DoctorProvider>().fetchDoctors(
         hospitalId: widget.hospitalId,
         categoryId: widget.categoryId,
         date: widget.selectedDate,

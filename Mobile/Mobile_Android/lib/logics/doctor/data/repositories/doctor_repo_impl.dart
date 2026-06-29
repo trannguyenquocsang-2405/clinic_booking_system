@@ -1,4 +1,3 @@
-import '../../domain/entities/doctor.dart';
 import '../../domain/repositories/doctor_repository.dart';
 import '../datasources/doctor_remote_data_source.dart';
 
@@ -7,27 +6,27 @@ class DoctorRepoImpl implements DoctorRepository {
   DoctorRepoImpl(this.remoteDataSource);
 
   @override
+  Future<List<dynamic>> fetchDoctors({      int? hospitalId,      int? categoryId,      DateTime? date,      String? timeSlot,    }) async {
+    return await remoteDataSource.fetchDoctors(hospitalId: hospitalId, categoryId: categoryId, date: date, timeSlot: timeSlot);
+  }
+  @override
+  Future<Map<String, dynamic>?> fetchDoctorProfile() async {
+    return await remoteDataSource.fetchDoctorProfile();
+  }
+  @override
+  Future<List<dynamic>> fetchTopRatedDoctors() async {
+    return await remoteDataSource.fetchTopRatedDoctors();
+  }
+  @override
   Future<bool> applyForDoctor(Map<String, dynamic> data) async {
     return await remoteDataSource.applyForDoctor(data);
   }
   @override
+  Future<List<dynamic>> fetchMyApplications() async {
+    return await remoteDataSource.fetchMyApplications();
+  }
+  @override
   Future<bool> registerGuestDoctor(Map<String, dynamic> data) async {
     return await remoteDataSource.registerGuestDoctor(data);
-  }
-
-  @override
-  Future<List<Doctor>> fetchTopRatedDoctors() async {
-    final models = await remoteDataSource.fetchTopRatedDoctors();
-    return models.map((m) => Doctor(
-      id: m.id,
-      userId: m.userId,
-      specialty: m.specialty,
-      hospitalId: m.hospitalId,
-      experienceYears: m.experienceYears,
-      rating: m.rating,
-      bio: m.bio,
-      consultationFee: m.consultationFee,
-      isVerified: m.isVerified,
-    )).toList();
   }
 }

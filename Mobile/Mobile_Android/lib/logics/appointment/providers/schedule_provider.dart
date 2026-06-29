@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/schedule.dart';
+import '../domain/repositories/schedule_repository.dart';
 
 class ScheduleProvider extends ChangeNotifier {
-
-  ScheduleProvider();
+  final ScheduleRepository repository;
+  
+  ScheduleProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
+  Future<List<dynamic>> fetchDoctorSchedules(int doctorId) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchDoctorSchedules(doctorId);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<List<String>> fetchAvailableTimes(int doctorId, String date) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchAvailableTimes(doctorId, date);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

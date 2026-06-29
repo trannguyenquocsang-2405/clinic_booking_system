@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/service_package_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../booking/booking_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/service_packages/service_package_card.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import 'package:provider/provider.dart';
+import '../../../logics/core_data/providers/service_package_provider.dart';
 
 class ServicePackagesPage extends StatefulWidget {
   const ServicePackagesPage({super.key});
@@ -19,7 +17,7 @@ class ServicePackagesPage extends StatefulWidget {
 }
 
 class _ServicePackagesPageState extends State<ServicePackagesPage> {
-  final ServicePackageService _packageService = ServicePackageService();
+  
   List<dynamic> _packages = [];
   bool _isLoading = true;
 
@@ -30,7 +28,7 @@ class _ServicePackagesPageState extends State<ServicePackagesPage> {
   }
 
   Future<void> _loadPackages() async {
-    final data = await _packageService.fetchPackages();
+    final data = await context.read<ServicePackageProvider>().fetchPackages();
     if (mounted) {
       setState(() {
         _packages = data;

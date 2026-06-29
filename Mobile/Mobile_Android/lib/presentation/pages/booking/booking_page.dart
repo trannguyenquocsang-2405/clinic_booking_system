@@ -3,23 +3,17 @@ import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:flutter/material.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 // --- Import các Steps (Giữ nguyên các tên file giả định của bạn) ---
 import '../../organisms/booking/booking_process_bar.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/booking/step1_area_selection.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/booking/step2_hospital_selection.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/booking/step3_specialty_selection.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/booking/step4_date_time_selection.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/booking/step5_doctor_selection.dart'; // step5_doctor_selection
 import '../../organisms/booking/step6_patient_info.dart'; // step6_patient_info

@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/image_helper.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/social_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/snackbar_helper.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/social/post_card.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/auth/providers/social_provider.dart';
+import 'package:provider/provider.dart';
 
 class FanpageDetailPage extends StatefulWidget {
   final int fanpageId;
@@ -24,7 +21,7 @@ class FanpageDetailPage extends StatefulWidget {
 }
 
 class _FanpageDetailPageState extends State<FanpageDetailPage> {
-  final SocialService _socialService = SocialService();
+  
   final ScrollController _scrollController = ScrollController();
 
   Map<String, dynamic>? _fanpage;
@@ -51,8 +48,8 @@ class _FanpageDetailPageState extends State<FanpageDetailPage> {
 
   Future<void> _fetchDetail() async {
     setState(() => _isLoading = true);
-    final fanpage = await _socialService.fetchFanpageDetail(widget.fanpageId);
-    final posts = await _socialService.fetchPostsByFanpage(widget.fanpageId, page: 1, limit: 10);
+    final fanpage = await context.read<SocialProvider>().fetchFanpageDetail(widget.fanpageId);
+    final posts = await context.read<SocialProvider>().fetchPostsByFanpage(widget.fanpageId, page: 1, limit: 10);
     
     if (mounted) {
       setState(() {
@@ -67,7 +64,7 @@ class _FanpageDetailPageState extends State<FanpageDetailPage> {
   Future<void> _loadMorePosts() async {
     setState(() => _isLoadingMore = true);
     _page++;
-    final newPosts = await _socialService.fetchPostsByFanpage(widget.fanpageId, page: _page, limit: 10);
+    final newPosts = await context.read<SocialProvider>().fetchPostsByFanpage(widget.fanpageId, page: _page, limit: 10);
     if (mounted) {
       setState(() {
         if (newPosts.isEmpty) {
@@ -236,7 +233,7 @@ class _FanpageDetailPageState extends State<FanpageDetailPage> {
                   final post = _posts[index];
                   // Overwrite fanpage details if missing since we are on fanpage detail screen
                   post['fanpage'] ??= _fanpage;
-                  return PostCardWidget(post: post, socialService: _socialService);
+                  return PostCardWidget(post: post);
                 },
                 childCount: _posts.length + 1,
               ),

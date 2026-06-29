@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../logics/content/domain/entities/banner.dart';
 
 class BannerCarousel extends StatefulWidget {
-  final List<AppBanner> banners;
+  final List<dynamic> banners;
   final double screenWidth;
   final Color primaryColor;
 
@@ -42,7 +42,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           items: widget.banners.map((banner) {
             return Builder(
               builder: (BuildContext context) {
-                final String imgUrl = banner.imageUrl ?? '';
+                final String imgUrl = banner['image_url'] ?? '';
                 return Container(
                   width: widget.screenWidth,
                   margin: const EdgeInsets.symmetric(horizontal: 4),

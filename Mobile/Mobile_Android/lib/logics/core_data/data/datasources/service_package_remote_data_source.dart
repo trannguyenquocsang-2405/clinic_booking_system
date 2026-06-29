@@ -1,60 +1,79 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/api_config.dart';
-import '../models/service_package_model.dart';
 
 abstract class ServicePackageRemoteDataSource {
-  Future<List<ServicePackageModel>> fetchPackages();
-  Future<List<ServicePackageModel>> fetchPopularPackages();
-  Future<ServicePackageModel?> fetchPackageById(String id);
+  Future<List<dynamic>> fetchPackages();
+  Future<List<dynamic>> fetchPopularPackages();
+  Future<Map<String, dynamic>?> fetchPackageById(int id);
 }
+
+
+
+
 
 class ServicePackageRemoteDataSourceImpl implements ServicePackageRemoteDataSource {
   final Dio dio;
-
   ServicePackageRemoteDataSourceImpl(this.dio);
-
-  @override
-  Future<List<ServicePackageModel>> fetchPackages() async {
+  Future<List<dynamic>> fetchPackages() async {
     try {
-      final response = await dio.get('${ApiConfig.baseUrl}/service-packages');
+      final url = '/service-packages';
+      final response = await dio.get(url);
+
+      if (response.statusCode == 200) {
+        return response.data as List<dynamic>;
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print('🔥 Lỗi fetchPackages: $e');
+      return [];
+    }
+  }
+
+  Future<List<dynamic>> fetchPopularPackages() async {
+    try {
+      final url = '/service-packages';
+      final response = await dio.get(url);
+
       if (response.statusCode == 200) {
         final decoded = response.data;
-        List<dynamic> list = [];
-        if (decoded is List) list = decoded;
-        else if (decoded is Map && decoded.containsKey('data')) list = decoded['data'];
-        return list.map((e) => ServicePackageModel.fromJson(e)).toList();
+        List<dynamic> allPackages = [];
+        if (decoded is List) allPackages = decoded;
+        else if (decoded is Map && decoded.containsKey('data')) allPackages = decoded['data'] as List<dynamic>;
+        
+        // Sắp xếp theo số người đặt nhiều nhất (nếu có trường booking_count, nếu không thì giữ nguyên)
+        allPackages.sort((a, b) {
+          final countA = a['booking_count'] ?? a['total_bookings'] ?? 0;
+          final countB = b['booking_count'] ?? b['total_bookings'] ?? 0;
+          return (countB as num).compareTo(countA as num);
+        });
+        
+        return allPackages.take(6).toList();
+      } else {
+        return [];
       }
+    } catch (e) {
+      print('🔥 Lỗi fetchPopularPackages: $e');
       return [];
-    } catch (e) {
-      throw Exception('Lỗi fetchPackages: $e');
     }
   }
 
-  @override
-  Future<List<ServicePackageModel>> fetchPopularPackages() async {
+  Future<Map<String, dynamic>?> fetchPackageById(int id) async {
     try {
-      final models = await fetchPackages();
-      models.sort((a, b) {
-        final countA = a.bookingCount ?? 0;
-        final countB = b.bookingCount ?? 0;
-        return countB.compareTo(countA);
-      });
-      return models.take(6).toList();
-    } catch (e) {
-      throw Exception('Lỗi fetchPopularPackages: $e');
-    }
-  }
+      final url = '/service-packages/$id';
+      final response = await dio.get(url);
 
-  @override
-  Future<ServicePackageModel?> fetchPackageById(String id) async {
-    try {
-      final response = await dio.get('${ApiConfig.baseUrl}/service-packages/$id');
       if (response.statusCode == 200) {
-        return ServicePackageModel.fromJson(response.data);
+        return response.data as Map<String, dynamic>;
+      } else {
+        return null;
       }
-      return null;
     } catch (e) {
-      throw Exception('Lỗi fetchPackageById: $e');
+      print('🔥 Lỗi fetchPackageById: $e');
+      return null;
     }
   }
 }
+
+

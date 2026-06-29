@@ -5,10 +5,10 @@ import '../../../logics/auth/providers/auth_provider.dart';
 import '../../../logics/appointment/providers/appointment_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
-import '../../../service/review_service.dart';
 import 'reschedule_page.dart';
 import '../../organisms/appointments/appointment_card.dart';
 import '../../organisms/appointments/appointment_empty_state.dart';
+import '../../../logics/doctor/providers/review_provider.dart';
 
 class AppointmentsPage extends StatefulWidget {
   const AppointmentsPage({super.key});
@@ -22,7 +22,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with TickerProvider
   List<dynamic> _allAppointments = [];
   List<dynamic> _filteredAppointments = [];
   
-  final ReviewService _reviewService = ReviewService();
+  
   
   late TabController _tabController;
   DateTime? _selectedDateFilter;
@@ -124,11 +124,11 @@ class _AppointmentsPageState extends State<AppointmentsPage> with TickerProvider
       final userId = int.tryParse(user.id);
       if (userId != null) {
         final appointmentProvider = context.read<AppointmentProvider>();
-        await appointmentProvider.fetchUserAppointments(userId);
+        final appointments = await appointmentProvider.fetchUserAppointments(userId);
         
         if (mounted) {
           setState(() {
-            _allAppointments = appointmentProvider.userAppointments;
+            _allAppointments = appointments;
             _isLoading = false;
           });
           _handleTabChange();
@@ -541,7 +541,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with TickerProvider
                 Navigator.pop(context);
                 setState(() => _isLoading = true);
                 final appointmentProvider = context.read<AppointmentProvider>();
-                final success = await appointmentProvider.executeUpdateappointmentstatus(
+                final success = await appointmentProvider.updateAppointmentStatus(
                   appointmentId: appt['id'], 
                   status: 'cancelled',
                   reason: reasonController.text.isNotEmpty ? reasonController.text : 'Người dùng hủy',
@@ -620,7 +620,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with TickerProvider
                 setState(() => _isLoading = true);
                 
                 final appointmentProvider = context.read<AppointmentProvider>();
-                final success = await appointmentProvider.executeRequestrefund(
+                final success = await appointmentProvider.requestRefund(
                   appointmentId: appt['id'],
                   bankName: bankNameController.text,
                   bankAccount: bankAccountController.text,
@@ -810,13 +810,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> with TickerProvider
                                 
                                 bool success;
                                 if (isEditing) {
-                                  success = await _reviewService.updateReview(
+                                  success = await context.read<ReviewProvider>().updateReview(
                                     reviewId: existingReview['id'],
                                     rating: ratingValue,
                                     comment: commentController.text.trim(),
                                   );
                                 } else {
-                                  success = await _reviewService.createReview(
+                                  success = await context.read<ReviewProvider>().createReview(
                                     userId: userId,
                                     doctorId: doctorId,
                                     appointmentId: appointmentId,

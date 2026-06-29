@@ -1,36 +1,36 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/api_config.dart';
-import '../models/category_model.dart';
 
 abstract class CategoryRemoteDataSource {
-  Future<List<CategoryModel>> fetchCategories({String? hospitalId});
+  Future<List<dynamic>> fetchCategories({int? hospitalId});
 }
+
+
+
+
 
 class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   final Dio dio;
   CategoryRemoteDataSourceImpl(this.dio);
-
-  @override
-  Future<List<CategoryModel>> fetchCategories({String? hospitalId}) async {
+  Future<List<dynamic>> fetchCategories({int? hospitalId}) async {
     try {
-      final url = hospitalId != null 
-          ? '${ApiConfig.baseUrl}/categories?hospitalId=$hospitalId'
-          : '${ApiConfig.baseUrl}/categories';
-      final response = await dio.get(url);
+      final urlStr = hospitalId != null 
+          ? '/categories?hospitalId=$hospitalId' 
+          : '/categories';
+      
+      final response = await dio.get(urlStr);
+
       if (response.statusCode == 200) {
-        final data = response.data;
-        List<dynamic> listData = [];
-        if (data is List) {
-          listData = data;
-        } else if (data is Map && data.containsKey('data')) {
-          listData = data['data'] as List<dynamic>;
-        }
-        return listData.map((e) => CategoryModel.fromJson(e)).toList();
+        return response.data as List<dynamic>;
+      } else {
+        throw Exception('Lỗi tải danh mục: ${response.statusCode}');
       }
-      return [];
     } catch (e) {
-      throw Exception('Lỗi gọi API Categories: $e');
+      print('🔥 CategoryService Error: $e');
+      return [];
     }
   }
 }
+
 

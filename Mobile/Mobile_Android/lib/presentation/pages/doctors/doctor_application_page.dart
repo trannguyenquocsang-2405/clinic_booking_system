@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/doctor_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/api_config.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:http/http.dart' as http;
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'dart:convert';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/snackbar_helper.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import 'package:provider/provider.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
 
 class DoctorApplicationPage extends StatefulWidget {
   const DoctorApplicationPage({super.key});
@@ -25,7 +21,7 @@ class DoctorApplicationPage extends StatefulWidget {
 }
 
 class _DoctorApplicationPageState extends State<DoctorApplicationPage> {
-  final DoctorService _doctorService = DoctorService();
+  
   final TextEditingController _coverLetterController = TextEditingController();
   
   List<dynamic> _hospitals = [];
@@ -67,7 +63,7 @@ class _DoctorApplicationPageState extends State<DoctorApplicationPage> {
 
     setState(() => _isSubmitting = true);
     
-    final success = await _doctorService.applyForDoctor({
+    final success = await context.read<DoctorProvider>().applyForDoctor({
       'hospital_id': _selectedHospitalId,
       'cover_letter': _coverLetterController.text.trim(),
       'type': 'join'

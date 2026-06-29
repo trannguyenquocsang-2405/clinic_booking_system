@@ -2,26 +2,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:flutter/material.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../home/home_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/snackbar_helper.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../welcome/welcome_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'edit_profile_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'notification_page.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});

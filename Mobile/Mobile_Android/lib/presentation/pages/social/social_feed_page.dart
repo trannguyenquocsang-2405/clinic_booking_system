@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../service/social_service.dart';
 import '../../../core/utils/snackbar_helper.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 import '../../organisms/social/post_card.dart';
@@ -7,6 +6,8 @@ import 'fanpage_detail_page.dart';
 import '../../../core/utils/text_utils.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../organisms/social/comments_sheet.dart';
+import '../../../logics/auth/providers/social_provider.dart';
+import 'package:provider/provider.dart';
 
 class SocialFeedPage extends StatefulWidget {
   const SocialFeedPage({super.key});
@@ -16,7 +17,7 @@ class SocialFeedPage extends StatefulWidget {
 }
 
 class _SocialFeedPageState extends State<SocialFeedPage> {
-  final SocialService _socialService = SocialService();
+  
   final ScrollController _scrollController = ScrollController();
   
   List<dynamic> _posts = [];
@@ -61,7 +62,7 @@ class _SocialFeedPageState extends State<SocialFeedPage> {
       _page = 1;
       _hasMore = true;
     });
-    final posts = await _socialService.fetchPosts(page: _page, limit: 10);
+    final posts = await context.read<SocialProvider>().fetchPosts(page: _page, limit: 10);
     if (mounted) {
       setState(() {
         _posts = posts;
@@ -74,7 +75,7 @@ class _SocialFeedPageState extends State<SocialFeedPage> {
   Future<void> _loadMorePosts() async {
     setState(() => _isLoadingMore = true);
     _page++;
-    final newPosts = await _socialService.fetchPosts(page: _page, limit: 10);
+    final newPosts = await context.read<SocialProvider>().fetchPosts(page: _page, limit: 10);
     if (mounted) {
       setState(() {
         if (newPosts.isEmpty) {
@@ -92,7 +93,7 @@ class _SocialFeedPageState extends State<SocialFeedPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => CommentsSheet(postId: postId, socialService: _socialService),
+      builder: (context) => CommentsSheet(postId: postId, ),
     );
   }
 
@@ -165,8 +166,7 @@ class _SocialFeedPageState extends State<SocialFeedPage> {
                                 }
                                 final post = _isSearching ? searchResults[index] : _posts[index];
                                 return PostCardWidget(
-                                  post: post, 
-                                  socialService: _socialService,
+                                  post: post
                                 );
                               },
                         ),

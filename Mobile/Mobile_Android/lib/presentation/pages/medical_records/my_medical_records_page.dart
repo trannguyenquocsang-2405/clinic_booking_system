@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:intl/intl.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/medical_record_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/medical_records/medical_record_card.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/user/providers/medical_record_provider.dart';
+import 'package:provider/provider.dart';
 
 class MyMedicalRecordsPage extends StatefulWidget {
   const MyMedicalRecordsPage({super.key});
@@ -19,7 +17,7 @@ class MyMedicalRecordsPage extends StatefulWidget {
 }
 
 class _MyMedicalRecordsPageState extends State<MyMedicalRecordsPage> {
-  final MedicalRecordService _recordService = MedicalRecordService();
+  
   bool _isLoading = true;
   List<dynamic> _allRecords = [];
   List<dynamic> _filteredRecords = [];
@@ -34,7 +32,7 @@ class _MyMedicalRecordsPageState extends State<MyMedicalRecordsPage> {
   }
 
   Future<void> _loadRecords() async {
-    final records = await _recordService.fetchMyRecords();
+    final records = await context.read<MedicalRecordProvider>().fetchMyRecords();
     if (mounted) {
       setState(() {
         _allRecords = records;

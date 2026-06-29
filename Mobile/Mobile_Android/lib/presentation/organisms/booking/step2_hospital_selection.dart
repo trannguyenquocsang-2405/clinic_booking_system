@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/hospital_service.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/doctor/providers/hospital_provider.dart';
+import 'package:provider/provider.dart';
 
 class Step2HospitalSelection extends StatefulWidget {
   final String cityName;
@@ -24,7 +24,7 @@ class Step2HospitalSelection extends StatefulWidget {
 }
 
 class _Step2HospitalSelectionState extends State<Step2HospitalSelection> {
-  final HospitalService _hospitalService = HospitalService();
+  
   List<dynamic> _hospitals = [];
   bool _isLoading = true;
 
@@ -37,7 +37,7 @@ class _Step2HospitalSelectionState extends State<Step2HospitalSelection> {
   Future<void> _loadHospitals() async {
     setState(() => _isLoading = true);
     try {
-      final data = await _hospitalService.fetchHospitals(city: widget.cityName);
+      final data = await context.read<HospitalProvider>().fetchHospitals(city: widget.cityName);
       setState(() {
         _hospitals = data;
         _isLoading = false;

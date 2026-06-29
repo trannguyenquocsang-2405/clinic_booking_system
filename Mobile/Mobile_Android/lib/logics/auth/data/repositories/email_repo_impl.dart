@@ -1,4 +1,3 @@
-import '../../domain/entities/email.dart';
 import '../../domain/repositories/email_repository.dart';
 import '../datasources/email_remote_data_source.dart';
 

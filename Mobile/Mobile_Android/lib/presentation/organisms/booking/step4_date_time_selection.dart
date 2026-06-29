@@ -3,17 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:intl/intl.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:flip_card/flip_card.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/schedule_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/appointment_service.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/appointment/providers/schedule_provider.dart';
+import 'package:provider/provider.dart';
 
 class Step4DateTimeSelection extends StatefulWidget {
   final int? doctorId;
@@ -39,7 +35,7 @@ class _Step4DateTimeSelectionState extends State<Step4DateTimeSelection> {
   late DateTime _displayedMonth;
   bool flashcardEnabled = true;
 
-  final ScheduleService _scheduleService = ScheduleService();
+  
   List<dynamic> _doctorSchedules = [];
   Set<String> _availableDates = {};
   bool _isLoadingSchedules = false;
@@ -63,7 +59,7 @@ class _Step4DateTimeSelectionState extends State<Step4DateTimeSelection> {
   Future<void> _loadSchedules() async {
     setState(() => _isLoadingSchedules = true);
     
-    final schedules = await _scheduleService.fetchDoctorSchedules(widget.doctorId!);
+    final schedules = await context.read<ScheduleProvider>().fetchDoctorSchedules(widget.doctorId!);
 
     final Set<String> dates = {};
     for (var s in schedules) {
@@ -85,7 +81,7 @@ class _Step4DateTimeSelectionState extends State<Step4DateTimeSelection> {
     if (widget.doctorId == null) return;
     setState(() => _isLoadingTimes = true);
     final dateStr = DateFormat('yyyy-MM-dd').format(date);
-    final times = await _scheduleService.fetchAvailableTimes(widget.doctorId!, dateStr);
+    final times = await context.read<ScheduleProvider>().fetchAvailableTimes(widget.doctorId!, dateStr);
     
     if (mounted) {
       setState(() {

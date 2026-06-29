@@ -2,26 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'help_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'legal_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../logics/auth/providers/auth_provider.dart';
 import '../../../logics/user/providers/user_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../medical_records/my_medical_records_page.dart'; // To be refactored
 import '../../organisms/profile/profile_header.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/profile/profile_card.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../molecules/setting_item.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 // --- Cài đặt Màu Chủ đạo Mới (Teal - Xanh Ngọc) ---
 

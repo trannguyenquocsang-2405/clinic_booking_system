@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:intl/intl.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../pages/medical_records/medical_record_detail_page.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class MedicalRecordCard extends StatelessWidget {
   final Map<String, dynamic> record;

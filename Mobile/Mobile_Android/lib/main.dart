@@ -1,3 +1,27 @@
+
+import 'package:clinic_booking_system/logics/appointment/data/datasources/payment_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/appointment/data/repositories/payment_repo_impl.dart';
+import 'package:clinic_booking_system/logics/appointment/providers/payment_provider.dart';
+
+import 'package:clinic_booking_system/logics/appointment/data/datasources/schedule_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/appointment/data/repositories/schedule_repo_impl.dart';
+import 'package:clinic_booking_system/logics/appointment/providers/schedule_provider.dart';
+
+import 'package:clinic_booking_system/logics/doctor/data/datasources/review_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/doctor/data/repositories/review_repo_impl.dart';
+import 'package:clinic_booking_system/logics/doctor/providers/review_provider.dart';
+
+import 'package:clinic_booking_system/logics/user/data/datasources/medical_record_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/user/data/repositories/medical_record_repo_impl.dart';
+import 'package:clinic_booking_system/logics/user/providers/medical_record_provider.dart';
+
+import 'package:clinic_booking_system/logics/auth/data/datasources/social_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/auth/data/repositories/social_repo_impl.dart';
+import 'package:clinic_booking_system/logics/auth/providers/social_provider.dart';
+
+import 'package:clinic_booking_system/logics/doctor/data/datasources/hospital_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/doctor/data/repositories/hospital_repo_impl.dart';
+import 'package:clinic_booking_system/logics/doctor/providers/hospital_provider.dart';
 import 'package:clinic_booking_system/firebase_options.dart';
 import 'package:clinic_booking_system/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +76,9 @@ import 'package:clinic_booking_system/logics/doctor/domain/usecases/registerGues
 import 'package:clinic_booking_system/logics/core_data/data/datasources/service_package_remote_data_source.dart';
 import 'package:clinic_booking_system/logics/core_data/data/repositories/service_package_repo_impl.dart';
 import 'package:clinic_booking_system/logics/core_data/providers/service_package_provider.dart';
+import 'package:clinic_booking_system/logics/auth/data/datasources/email_remote_data_source.dart';
+import 'package:clinic_booking_system/logics/auth/data/repositories/email_repo_impl.dart';
+import 'package:clinic_booking_system/logics/auth/providers/email_provider.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -108,10 +135,32 @@ void main() async {
   final servicePackageRemoteDataSource = ServicePackageRemoteDataSourceImpl(dio);
   final servicePackageRepo = ServicePackageRepoImpl(servicePackageRemoteDataSource);
 
+  
+  final paymentRemoteDataSource = PaymentRemoteDataSourceImpl(dio);
+  final paymentRepo = PaymentRepoImpl(paymentRemoteDataSource);
+
+  final scheduleRemoteDataSource = ScheduleRemoteDataSourceImpl(dio);
+  final scheduleRepo = ScheduleRepoImpl(scheduleRemoteDataSource);
+
+  final reviewRemoteDataSource = ReviewRemoteDataSourceImpl(dio);
+  final reviewRepo = ReviewRepoImpl(reviewRemoteDataSource);
+
+  final medicalRecordRemoteDataSource = MedicalRecordRemoteDataSourceImpl(dio);
+  final medicalRecordRepo = MedicalRecordRepoImpl(medicalRecordRemoteDataSource);
+
+  final socialRemoteDataSource = SocialRemoteDataSourceImpl(dio);
+  final socialRepo = SocialRepoImpl(socialRemoteDataSource);
+
+  final hospitalRemoteDataSource = HospitalRemoteDataSourceImpl(dio);
+  final hospitalRepo = HospitalRepoImpl(hospitalRemoteDataSource);
+
+  final emailRemoteDataSource = EmailRemoteDataSourceImpl(dio);
+  final emailRepo = EmailRepoImpl(emailRemoteDataSource);
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider(
+                ChangeNotifierProvider(create: (_) => AuthProvider(
           loginUseCase: LoginUseCase(authRepo),
           registerUseCase: RegisterUseCase(authRepo),
           logoutUseCase: LogoutUseCase(authRepo),
@@ -124,22 +173,26 @@ void main() async {
           getUserDataUseCase: GetUserDataUseCase(userRepo),
           updateUserDataUseCase: UpdateUserDataUseCase(userRepo),
         )),
-        ChangeNotifierProvider(create: (_) => AppointmentProvider(
-          getOrCreateUserIdUseCase: GetorcreateuseridUseCase(appointmentRepo),
-          updateAppointmentStatusUseCase: UpdateappointmentstatusUseCase(appointmentRepo),
-          requestRefundUseCase: RequestrefundUseCase(appointmentRepo),
-          rescheduleAppointmentUseCase: RescheduleappointmentUseCase(appointmentRepo),
-          fetchUserAppointmentsUseCase: FetchUserAppointmentsUseCase(appointmentRepo),
-        )),
+        ChangeNotifierProvider(create: (_) => AppointmentProvider(repository: appointmentRepo)),
+        ChangeNotifierProvider(create: (_) => PaymentProvider(repository: paymentRepo)),
+        ChangeNotifierProvider(create: (_) => ScheduleProvider(repository: scheduleRepo)),
+        ChangeNotifierProvider(create: (_) => ReviewProvider(repository: reviewRepo)),
+        ChangeNotifierProvider(create: (_) => MedicalRecordProvider(repository: medicalRecordRepo)),
+        ChangeNotifierProvider(create: (_) => SocialProvider(repository: socialRepo)),
+        ChangeNotifierProvider(create: (_) => HospitalProvider(repository: hospitalRepo)),
         ChangeNotifierProvider(create: (_) => NewsProvider(repository: newsRepo)),
         ChangeNotifierProvider(create: (_) => BannerProvider(repository: bannerRepo)),
         ChangeNotifierProvider(create: (_) => CategoryProvider(repository: categoryRepo)),
-        ChangeNotifierProvider(create: (_) => DoctorProvider(
-          repository: doctorRepo,
-          applyForDoctorUseCase: ApplyfordoctorUseCase(doctorRepo),
-          registerGuestDoctorUseCase: RegisterguestdoctorUseCase(doctorRepo),
-        )),
+        ChangeNotifierProvider(create: (_) => DoctorProvider(repository: doctorRepo)),
         ChangeNotifierProvider(create: (_) => ServicePackageProvider(repository: servicePackageRepo)),
+        ChangeNotifierProvider(create: (_) => EmailProvider(repository: emailRepo)),
+        ChangeNotifierProvider(create: (_) => PaymentProvider(repository: paymentRepo)),
+        ChangeNotifierProvider(create: (_) => ScheduleProvider(repository: scheduleRepo)),
+        ChangeNotifierProvider(create: (_) => ReviewProvider(repository: reviewRepo)),
+        ChangeNotifierProvider(create: (_) => MedicalRecordProvider(repository: medicalRecordRepo)),
+        ChangeNotifierProvider(create: (_) => SocialProvider(repository: socialRepo)),
+        ChangeNotifierProvider(create: (_) => HospitalProvider(repository: hospitalRepo)),
+
       ],
       child: const MyApp(),
     ),

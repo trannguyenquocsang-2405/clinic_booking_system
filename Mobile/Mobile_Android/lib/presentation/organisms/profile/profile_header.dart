@@ -3,7 +3,6 @@ import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../pages/profile/settings/detailed_settings_page.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class ProfileHeader extends StatelessWidget {
   final Color primaryDarkColor;

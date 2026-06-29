@@ -79,7 +79,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
   List<dynamic> _categories = [];
   List<dynamic> _topDoctors = [];
-  List<AppBanner> _banners = [];
+  List<dynamic> _banners = [];
   bool _isLoadingCategories = false;
   bool _isLoadingTopDoctors = false;
   bool _isLoadingBanners = false;
@@ -159,8 +159,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _isLoadingNews = true;
     });
 
-    await Future.wait([
-      newsProvider.fetchNews(refresh: true),
+    final results = await Future.wait([
+      newsProvider.fetchNews(page: 1, limit: 10),
       bannerProvider.fetchBanners(),
       categoryProvider.fetchCategories(),
       doctorProvider.fetchTopRatedDoctors(),
@@ -169,21 +169,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     if (mounted) {
       setState(() {
-        _categories = categoryProvider.categories.map((e) => e.rawMap).toList();
+        _healthNews = results[0] as List<dynamic>;
+        _hasMoreNews = _healthNews.length >= 10;
+        _isLoadingNews = false;
+
+        _banners = results[1] as List<dynamic>;
+        _isLoadingBanners = false;
+
+        _categories = results[2] as List<dynamic>;
         _isLoadingCategories = false;
         
-        _topDoctors = doctorProvider.topRatedDoctors.map((e) => e.rawMap).toList();
+        _topDoctors = results[3] as List<dynamic>;
         _isLoadingTopDoctors = false;
         
-        _banners = bannerProvider.banners;
-        _isLoadingBanners = false;
-        
-        _popularPackages = packageProvider.popularPackages.map((e) => e.rawMap).toList();
+        _popularPackages = results[4] as List<dynamic>;
         _isLoadingPackages = false;
-        
-        _healthNews = newsProvider.newsList.map((e) => e.rawMap).toList();
-        _isLoadingNews = false;
-        _hasMoreNews = newsProvider.newsList.length >= 10;
       });
     }
   }
@@ -191,13 +191,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Future<void> _loadMoreNews() async {
     if (mounted) setState(() => _isLoadingMoreNews = true);
     final newsProvider = context.read<NewsProvider>();
-    await newsProvider.fetchNews();
+    final newItems = await newsProvider.fetchNews(page: _newsPage + 1, limit: 10);
     
     if (mounted) {
       setState(() {
         _newsPage++;
-        final latestNews = newsProvider.newsList.map((e) => e.rawMap).toList();
-        final newItems = latestNews.skip(_healthNews.length).toList();
         if (newItems.isEmpty) {
           _hasMoreNews = false;
         } else {

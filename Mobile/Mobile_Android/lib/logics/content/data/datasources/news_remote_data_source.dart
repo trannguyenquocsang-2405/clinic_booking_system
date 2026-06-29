@@ -1,34 +1,41 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/api_config.dart';
-import '../models/news_model.dart';
 
 abstract class NewsRemoteDataSource {
-  Future<List<NewsModel>> fetchNews({int page = 1, int limit = 10});
+  Future<List<dynamic>> fetchNews({int page = 1, int limit = 10});
 }
+
+
+
+
 
 class NewsRemoteDataSourceImpl implements NewsRemoteDataSource {
   final Dio dio;
   NewsRemoteDataSourceImpl(this.dio);
-
-  @override
-  Future<List<NewsModel>> fetchNews({int page = 1, int limit = 10}) async {
+  /// Lấy danh sách tin tức (báo) với phân trang
+  Future<List<dynamic>> fetchNews({int page = 1, int limit = 10}) async {
     try {
-      final response = await dio.get('${ApiConfig.baseUrl}/news?page=$page&limit=$limit');
+      final url = '/news?page=$page&limit=$limit';
+      
+      final response = await dio.get(url);
+
       if (response.statusCode == 200) {
-        final data = response.data;
-        List<dynamic> listData = [];
-        if (data is List) {
-          listData = data;
-        } else if (data is Map && data.containsKey('data')) {
-          listData = data['data'] as List<dynamic>;
+        final decoded = response.data;
+        if (decoded is List) return decoded;
+        // Nếu backend trả về object { data: [], total: ... }
+        if (decoded is Map && decoded.containsKey('data')) {
+          return decoded['data'] as List<dynamic>;
         }
-        return listData.map((e) => NewsModel.fromJson(e)).toList();
+        return [];
       } else {
         throw Exception('Failed to load news');
       }
     } catch (e) {
-      throw Exception('Lỗi gọi API News: $e');
+      print('Lỗi gọi API News: $e');
+      throw e;
     }
   }
 }
+
 

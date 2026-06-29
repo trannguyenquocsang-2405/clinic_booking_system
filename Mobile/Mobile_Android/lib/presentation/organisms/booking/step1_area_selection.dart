@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:provider/provider.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../logics/core_data/providers/city_provider.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class Step1AreaSelection extends StatefulWidget {
   final Function(Map<String, dynamic>) onNext;

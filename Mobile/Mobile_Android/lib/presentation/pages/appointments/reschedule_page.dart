@@ -2,21 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:intl/intl.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:flip_card/flip_card.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/schedule_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../logics/appointment/providers/appointment_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/snackbar_helper.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/appointment/providers/schedule_provider.dart';
 
 class ReschedulePage extends StatefulWidget {
   final dynamic appointment;
@@ -34,7 +29,7 @@ class _ReschedulePageState extends State<ReschedulePage> {
 
 
   late DateTime _displayedMonth;
-  final ScheduleService _scheduleService = ScheduleService();
+  
   
   List<dynamic> _doctorSchedules = [];
   Set<String> _availableDates = {};
@@ -66,7 +61,7 @@ class _ReschedulePageState extends State<ReschedulePage> {
     
     setState(() => _isLoadingSchedules = true);
     
-    final schedules = await _scheduleService.fetchDoctorSchedules(_doctorId);
+    final schedules = await context.read<ScheduleProvider>().fetchDoctorSchedules(_doctorId);
 
     final Set<String> dates = {};
     for (var s in schedules) {
@@ -89,7 +84,7 @@ class _ReschedulePageState extends State<ReschedulePage> {
     
     setState(() => _isLoadingTimes = true);
     final dateStr = DateFormat('yyyy-MM-dd').format(date);
-    final times = await _scheduleService.fetchAvailableTimes(_doctorId, dateStr);
+    final times = await context.read<ScheduleProvider>().fetchAvailableTimes(_doctorId, dateStr);
     
     if (mounted) {
       setState(() {
@@ -374,7 +369,7 @@ class _ReschedulePageState extends State<ReschedulePage> {
     final hospitalId = widget.appointment['hospital'] != null ? widget.appointment['hospital']['id'] as int : 0;
     
     final appointmentProvider = context.read<AppointmentProvider>();
-    final success = await appointmentProvider.executeRescheduleappointment(
+    final success = await appointmentProvider.rescheduleAppointment(
       appointmentId: apptId,
       scheduleId: scheduleId,
       doctorId: doctorId,
