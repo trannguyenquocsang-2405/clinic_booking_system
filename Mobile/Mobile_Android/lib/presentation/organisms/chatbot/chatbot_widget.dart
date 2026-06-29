@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'dart:convert';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import 'package:http/http.dart' as http;
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/api_config.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class ChatbotWidget extends StatefulWidget {
   const ChatbotWidget({super.key});

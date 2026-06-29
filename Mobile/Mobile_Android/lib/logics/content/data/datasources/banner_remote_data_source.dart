@@ -1,33 +1,36 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/api_config.dart';
-import '../models/banner_model.dart';
 
 abstract class BannerRemoteDataSource {
-  Future<List<BannerModel>> fetchBanners();
+  Future<List<dynamic>> fetchBanners();
 }
+
+
+
+
 
 class BannerRemoteDataSourceImpl implements BannerRemoteDataSource {
   final Dio dio;
   BannerRemoteDataSourceImpl(this.dio);
-
-  @override
-  Future<List<BannerModel>> fetchBanners() async {
+  Future<List<dynamic>> fetchBanners() async {
     try {
-      final response = await dio.get('${ApiConfig.baseUrl}/hospital-admin/banners/active');
+      final url = '/hospital-admin/banners/active';
+      final response = await dio.get(url);
+
       if (response.statusCode == 200) {
-        final data = response.data;
-        List<dynamic> listData = [];
-        if (data is List) {
-          listData = data;
-        } else if (data is Map && data.containsKey('data')) {
-          listData = data['data'] as List<dynamic>;
+        final decoded = response.data;
+        if (decoded is List) return decoded;
+        if (decoded is Map && decoded.containsKey('data')) {
+          return decoded['data'] as List<dynamic>;
         }
-        return listData.map((e) => BannerModel.fromJson(e)).toList();
       }
       return [];
     } catch (e) {
-      throw Exception('Lỗi fetchBanners: $e');
+      print('🔥 Lỗi fetchBanners: $e');
+      return [];
     }
   }
 }
+
 

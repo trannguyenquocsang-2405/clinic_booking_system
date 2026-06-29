@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/image_helper.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/text_utils.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class ServicePackageCard extends StatelessWidget {
   final dynamic pkg;

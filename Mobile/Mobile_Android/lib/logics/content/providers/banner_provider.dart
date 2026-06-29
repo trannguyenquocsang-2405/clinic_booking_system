@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/banner.dart';
+import '../domain/repositories/banner_repository.dart';
 
 class BannerProvider extends ChangeNotifier {
-
-  BannerProvider();
+  final BannerRepository repository;
+  
+  BannerProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
+  Future<List<dynamic>> fetchBanners() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchBanners();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

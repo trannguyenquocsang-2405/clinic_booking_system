@@ -1,5 +1,8 @@
-class Banner {
+class AppBanner {
   final String? id;
-  // TODO: Add other fields based on API response
-  Banner({this.id});
+  final String? imageUrl;
+  final String? link;
+  final Map<String, dynamic> rawMap;
+  
+  AppBanner({this.id, this.imageUrl, this.link, this.rawMap = const {}});
 }

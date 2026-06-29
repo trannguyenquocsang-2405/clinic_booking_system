@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../service/doctor_service.dart';
 import '../booking/booking_page.dart';
 import '../../organisms/doctors/doctor_card.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import 'package:provider/provider.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
 
 class AllDoctorsPage extends StatefulWidget {
   const AllDoctorsPage({super.key});
@@ -12,7 +13,7 @@ class AllDoctorsPage extends StatefulWidget {
 }
 
 class _AllDoctorsPageState extends State<AllDoctorsPage> {
-  final DoctorService _doctorService = DoctorService();
+  
   bool _isLoading = true;
   List<dynamic> _allDoctors = [];
   List<dynamic> _filteredDoctors = [];
@@ -27,7 +28,7 @@ class _AllDoctorsPageState extends State<AllDoctorsPage> {
 
   Future<void> _loadDoctors() async {
     try {
-      final doctors = await _doctorService.fetchDoctors();
+      final doctors = await context.read<DoctorProvider>().fetchDoctors();
       if (mounted) {
         setState(() {
           _allDoctors = doctors;

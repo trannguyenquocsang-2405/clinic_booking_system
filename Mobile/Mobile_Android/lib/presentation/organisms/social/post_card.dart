@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../service/social_service.dart';
 import '../../../logics/auth/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/snackbar_helper.dart';
@@ -7,12 +6,12 @@ import '../../pages/social/fanpage_detail_page.dart';
 import '../../../core/utils/text_utils.dart';
 import '../../../core/utils/image_helper.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/auth/providers/social_provider.dart';
 
 class PostCardWidget extends StatefulWidget {
   final dynamic post;
-  final SocialService socialService;
 
-  const PostCardWidget({super.key, required this.post, required this.socialService});
+  const PostCardWidget({super.key, required this.post});
 
   @override
   State<PostCardWidget> createState() => _PostCardWidgetState();
@@ -32,7 +31,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
   }
 
   Future<void> _checkLike() async {
-    final isLiked = await widget.socialService.checkLikeStatus(widget.post['id']);
+    final isLiked = await context.read<SocialProvider>().checkLikeStatus(widget.post['id']);
     if (mounted) {
       setState(() {
         _isLiked = isLiked;
@@ -50,7 +49,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
       _isLiked = !_isLiked;
       _likesCount += _isLiked ? 1 : -1;
     });
-    final success = await widget.socialService.likePost(widget.post['id']);
+    final success = await context.read<SocialProvider>().likePost(widget.post['id']);
     if (!success && mounted) {
       setState(() {
         _isLiked = !_isLiked;
@@ -64,7 +63,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _CommentsSheet(postId: widget.post['id'], socialService: widget.socialService),
+      builder: (context) => _CommentsSheet(postId: widget.post['id']),
     );
   }
 
@@ -163,9 +162,8 @@ class _PostCardWidgetState extends State<PostCardWidget> {
 
 class _CommentsSheet extends StatefulWidget {
   final int postId;
-  final SocialService socialService;
 
-  const _CommentsSheet({required this.postId, required this.socialService});
+  const _CommentsSheet({required this.postId});
 
   @override
   State<_CommentsSheet> createState() => _CommentsSheetState();
@@ -183,7 +181,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   }
 
   Future<void> _loadComments() async {
-    final comments = await widget.socialService.fetchComments(widget.postId);
+    final comments = await context.read<SocialProvider>().fetchComments(widget.postId);
     if (mounted) {
       setState(() {
         _comments = comments;
@@ -197,7 +195,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     if (text.isEmpty) return;
 
     _commentController.clear();
-    final success = await widget.socialService.commentPost(widget.postId, text);
+    final success = await context.read<SocialProvider>().commentPost(widget.postId, text);
     if (success) {
       _loadComments();
     } else {

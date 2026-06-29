@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:http/http.dart' as http;
 import 'package:shimmer/shimmer.dart';
-import '../../../service/news_service.dart';
-import '../../../service/category_service.dart';
+import '../../../logics/content/providers/news_provider.dart';
+import '../../../logics/doctor/providers/category_provider.dart';
 import '../../../core/utils/api_config.dart';
-import '../../../service/doctor_service.dart';
-import '../../../service/banner_service.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
+import '../../../logics/content/providers/banner_provider.dart';
+import '../../../logics/content/domain/entities/banner.dart';
 import 'package:provider/provider.dart';
 import '../../../logics/auth/providers/auth_provider.dart';
 import '../../../core/network/dio_client.dart';
@@ -23,7 +24,7 @@ import 'package:geocoding/geocoding.dart';
 import '../profile/notification_history_page.dart';
 import '../../organisms/chatbot/chatbot_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../service/service_package_service.dart';
+import '../../../logics/core_data/providers/service_package_provider.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../molecules/home/weather_widget.dart';
 import '../../molecules/home/package_card.dart';
@@ -60,9 +61,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isLoadingMoreNews = false;
   bool _hasMoreNews = true;
   final ScrollController _scrollController = ScrollController();
-  
-  final CategoryService _categoryService = CategoryService();
-  final DoctorService _doctorService = DoctorService();
 
   bool _hasUnreadNotifications = false;
 
@@ -86,7 +84,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isLoadingTopDoctors = false;
   bool _isLoadingBanners = false;
 
-  final ServicePackageService _packageService = ServicePackageService();
   List<dynamic> _popularPackages = [];
   bool _isLoadingPackages = false;
 
@@ -139,112 +136,74 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _newsPage = 1;
       _hasMoreNews = true;
     });
-    // Gọi song song các API để tối ưu tốc độ load
+    
     await Future.wait([
       _fetchUnreadNotifications(),
       _loadWeather(), 
-      _loadNews(), 
-      _loadCategories(),
-      _loadTopDoctors(),
-      _loadBanners(),
-      _loadPopularPackages(),
+      _loadDataFromProviders(),
     ]);
   }
 
-  Future<void> _loadPopularPackages() async {
-    if (mounted) setState(() => _isLoadingPackages = true);
-    try {
-      final pkgs = await _packageService.fetchPopularPackages();
-      if (mounted) {
-        setState(() {
-          _popularPackages = pkgs.take(6).toList();
-          _isLoadingPackages = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingPackages = false);
-    }
-  }
+  Future<void> _loadDataFromProviders() async {
+    final newsProvider = context.read<NewsProvider>();
+    final bannerProvider = context.read<BannerProvider>();
+    final categoryProvider = context.read<CategoryProvider>();
+    final doctorProvider = context.read<DoctorProvider>();
+    final packageProvider = context.read<ServicePackageProvider>();
+    
+    if (mounted) setState(() {
+      _isLoadingCategories = true;
+      _isLoadingTopDoctors = true;
+      _isLoadingBanners = true;
+      _isLoadingPackages = true;
+      _isLoadingNews = true;
+    });
 
-  Future<void> _loadBanners() async {
-    if (mounted) setState(() => _isLoadingBanners = true);
-    try {
-      final banners = await BannerService.fetchBanners();
-      if (mounted) {
-        setState(() {
-          _banners = banners;
-          _isLoadingBanners = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingBanners = false);
-    }
-  }
+    final results = await Future.wait([
+      newsProvider.fetchNews(page: 1, limit: 10),
+      bannerProvider.fetchBanners(),
+      categoryProvider.fetchCategories(),
+      doctorProvider.fetchTopRatedDoctors(),
+      packageProvider.fetchPopularPackages(),
+    ]);
 
-  Future<void> _loadCategories() async {
-    if (mounted) setState(() => _isLoadingCategories = true);
-    try {
-      final cats = await _categoryService.fetchCategories();
-      if (mounted) {
-        setState(() {
-          _categories = cats;
-          _isLoadingCategories = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingCategories = false);
-    }
-  }
+    if (mounted) {
+      setState(() {
+        _healthNews = results[0] as List<dynamic>;
+        _hasMoreNews = _healthNews.length >= 10;
+        _isLoadingNews = false;
 
-  Future<void> _loadTopDoctors() async {
-    if (mounted) setState(() => _isLoadingTopDoctors = true);
-    try {
-      final docs = await _doctorService.fetchTopRatedDoctors();
-      if (mounted) {
-        setState(() {
-          _topDoctors = docs;
-          _isLoadingTopDoctors = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingTopDoctors = false);
-    }
-  }
+        _banners = results[1] as List<dynamic>;
+        _isLoadingBanners = false;
 
-  Future<void> _loadNews() async {
-    if (mounted) setState(() => _isLoadingNews = true);
-    try {
-      final news = await NewsService.fetchNews(page: 1, limit: 10);
-      if (mounted) {
-        setState(() {
-          _healthNews = news;
-          _isLoadingNews = false;
-          if (news.length < 10) _hasMoreNews = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingNews = false);
+        _categories = results[2] as List<dynamic>;
+        _isLoadingCategories = false;
+        
+        _topDoctors = results[3] as List<dynamic>;
+        _isLoadingTopDoctors = false;
+        
+        _popularPackages = results[4] as List<dynamic>;
+        _isLoadingPackages = false;
+      });
     }
   }
 
   Future<void> _loadMoreNews() async {
     if (mounted) setState(() => _isLoadingMoreNews = true);
-    try {
-      _newsPage++;
-      final news = await NewsService.fetchNews(page: _newsPage, limit: 10);
-      if (mounted) {
-        setState(() {
-          if (news.isEmpty) {
-            _hasMoreNews = false;
-          } else {
-            _healthNews.addAll(news);
-            if (news.length < 10) _hasMoreNews = false;
-          }
-          _isLoadingMoreNews = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoadingMoreNews = false);
+    final newsProvider = context.read<NewsProvider>();
+    final newItems = await newsProvider.fetchNews(page: _newsPage + 1, limit: 10);
+    
+    if (mounted) {
+      setState(() {
+        _newsPage++;
+        if (newItems.isEmpty) {
+          _hasMoreNews = false;
+        } else {
+          _healthNews.addAll(newItems);
+          if (newItems.length < 10) _hasMoreNews = false;
+        }
+        _isLoadingMoreNews = false;
+      });
     }
   }
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/medical_record_service.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/user/providers/medical_record_provider.dart';
+import 'package:provider/provider.dart';
 
 class MedicalRecordDetailPage extends StatefulWidget {
   final int appointmentId;
@@ -15,7 +15,7 @@ class MedicalRecordDetailPage extends StatefulWidget {
 }
 
 class _MedicalRecordDetailPageState extends State<MedicalRecordDetailPage> {
-  final MedicalRecordService _recordService = MedicalRecordService();
+  
   bool _isLoading = true;
   Map<String, dynamic>? _record;
 
@@ -26,7 +26,7 @@ class _MedicalRecordDetailPageState extends State<MedicalRecordDetailPage> {
   }
 
   Future<void> _loadRecord() async {
-    final record = await _recordService.fetchRecordByAppointment(widget.appointmentId);
+    final record = await context.read<MedicalRecordProvider>().fetchRecordByAppointment(widget.appointmentId);
     if (mounted) {
       setState(() {
         _record = record;

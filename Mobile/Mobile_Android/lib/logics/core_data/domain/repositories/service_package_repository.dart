@@ -1,5 +1,5 @@
-import '../entities/service_package.dart';
-
 abstract class ServicePackageRepository {
-  // TODO: Add methods
+  Future<List<dynamic>> fetchPackages();
+  Future<List<dynamic>> fetchPopularPackages();
+  Future<Map<String, dynamic>?> fetchPackageById(int id);
 }

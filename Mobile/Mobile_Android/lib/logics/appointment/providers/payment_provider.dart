@@ -1,53 +1,39 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/payment.dart';
-import '../domain/usecases/createVnpayUrl_usecase.dart';
-import '../domain/usecases/createPayosUrl_usecase.dart';
+import '../domain/repositories/payment_repository.dart';
 
 class PaymentProvider extends ChangeNotifier {
-  final CreatevnpayurlUseCase createVnpayUrlUseCase;
-  final CreatepayosurlUseCase createPayosUrlUseCase;
-
-  PaymentProvider({
-    required this.createVnpayUrlUseCase,
-    required this.createPayosUrlUseCase,
-  });
+  final PaymentRepository repository;
+  
+  PaymentProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
-  Future<void> executeCreatevnpayurl({
-    required int appointmentId,
-    required double amount,
-    required String orderInfo,
-  }) async {
+  Future<String?> createVnpayUrl({      required int appointmentId,      required double amount,      required String orderInfo,    }) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await createVnpayUrlUseCase(appointmentId: appointmentId, amount: amount, orderInfo: orderInfo);
-      // TODO: Handle result
-    } catch(e) {
-      _errorMessage = e.toString();
+      return await repository.createVnpayUrl(appointmentId: appointmentId, amount: amount, orderInfo: orderInfo);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-  Future<void> executeCreatepayosurl({
-    required int appointmentId,
-    required double amount,
-    required String orderInfo,
-  }) async {
+  Future<String?> createPayosUrl({      required int appointmentId,      required double amount,      required String orderInfo,    }) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await createPayosUrlUseCase(appointmentId: appointmentId, amount: amount, orderInfo: orderInfo);
-      // TODO: Handle result
-    } catch(e) {
-      _errorMessage = e.toString();
+      return await repository.createPayosUrl(appointmentId: appointmentId, amount: amount, orderInfo: orderInfo);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<Map<String, dynamic>?> checkPaymentStatus(int appointmentId) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.checkPaymentStatus(appointmentId);
     } finally {
       _isLoading = false;
       notifyListeners();

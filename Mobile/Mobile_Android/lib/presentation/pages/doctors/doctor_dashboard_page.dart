@@ -5,10 +5,10 @@ import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../logics/auth/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
-import '../../../service/doctor_service.dart';
-import '../../../service/appointment_service.dart';
 import '../welcome/welcome_page.dart';
 import '../../../dashboard.dart';
+import '../../../logics/appointment/providers/appointment_provider.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
 
 class DoctorDashboardPage extends StatefulWidget {
   const DoctorDashboardPage({super.key});
@@ -18,8 +18,8 @@ class DoctorDashboardPage extends StatefulWidget {
 }
 
 class _DoctorDashboardPageState extends State<DoctorDashboardPage> {
-  final DoctorService _doctorService = DoctorService();
-  final AppointmentService _appointmentService = AppointmentService();
+  
+  
 
   bool _isLoadingProfile = true;
   bool _isLoadingAppointments = false;
@@ -45,7 +45,7 @@ class _DoctorDashboardPageState extends State<DoctorDashboardPage> {
 
   Future<void> _loadDoctorData() async {
     setState(() => _isLoadingProfile = true);
-    final profile = await _doctorService.fetchDoctorProfile();
+    final profile = await context.read<DoctorProvider>().fetchDoctorProfile();
     
     if (profile != null && mounted) {
       setState(() {
@@ -65,7 +65,7 @@ class _DoctorDashboardPageState extends State<DoctorDashboardPage> {
     final String formattedDate = DateFormat('yyyy-MM-dd').format(_selectedDate);
     final doctorId = _doctorProfile!['id'] as int;
     
-    final list = await _appointmentService.fetchDoctorAppointments(
+    final list = await context.read<AppointmentProvider>().fetchDoctorAppointments(
       doctorId: doctorId, 
       date: formattedDate,
     );

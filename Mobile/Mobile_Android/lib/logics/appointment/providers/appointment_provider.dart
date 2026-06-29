@@ -1,128 +1,79 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/appointment.dart';
-import '../domain/usecases/getOrCreateUserId_usecase.dart';
-import '../domain/usecases/updateAppointmentStatus_usecase.dart';
-import '../domain/usecases/requestRefund_usecase.dart';
-import '../domain/usecases/rescheduleAppointment_usecase.dart';
-import '../domain/usecases/fetchUserAppointments_usecase.dart';
+import '../domain/repositories/appointment_repository.dart';
 
 class AppointmentProvider extends ChangeNotifier {
-  final GetorcreateuseridUseCase getOrCreateUserIdUseCase;
-  final UpdateappointmentstatusUseCase updateAppointmentStatusUseCase;
-  final RequestrefundUseCase requestRefundUseCase;
-  final RescheduleappointmentUseCase rescheduleAppointmentUseCase;
-  final FetchUserAppointmentsUseCase fetchUserAppointmentsUseCase;
-
-  AppointmentProvider({
-    required this.getOrCreateUserIdUseCase,
-    required this.updateAppointmentStatusUseCase,
-    required this.requestRefundUseCase,
-    required this.rescheduleAppointmentUseCase,
-    required this.fetchUserAppointmentsUseCase,
-  });
+  final AppointmentRepository repository;
+  
+  AppointmentProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
-  List<dynamic> _userAppointments = [];
-
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
-  List<dynamic> get userAppointments => _userAppointments;
 
-  Future<void> fetchUserAppointments(int userId) async {
+  Future<int> getOrCreateUserId({      required String email,      required String fullName,      required String phone,    }) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      _userAppointments = await fetchUserAppointmentsUseCase(userId);
-    } catch (e) {
-      _errorMessage = e.toString();
-      _userAppointments = [];
+      return await repository.getOrCreateUserId(email: email, fullName: fullName, phone: phone);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-
-  Future<void> executeGetorcreateuserid({
-    required String email,
-    required String fullName,
-    required String phone,
-  }) async {
+  Future<Map<String, dynamic>?> createAppointment({      required int doctorId,      required int hospitalId,      required String date,      required String time,      required String symptoms,      required String patientEmail,      required String patientName,      required String patientPhone,      String? patientGender,      String? patientDob,      String? relationship,      String? patientAddress,      String? currentUserId,    }) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await getOrCreateUserIdUseCase(email: email, fullName: fullName, phone: phone);
-      // TODO: Handle result
-    } catch(e) {
-      _errorMessage = e.toString();
+      return await repository.createAppointment(doctorId: doctorId, hospitalId: hospitalId, date: date, time: time, symptoms: symptoms, patientEmail: patientEmail, patientName: patientName, patientPhone: patientPhone, patientGender: patientGender, patientDob: patientDob, relationship: relationship, patientAddress: patientAddress, currentUserId: currentUserId);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-  Future<bool> executeUpdateappointmentstatus({
-    required int appointmentId,
-    required String status,
-    String? reason,
-    String? bankName,
-    String? bankAccount,
-    String? accountName,
-  }) async {
+  Future<List<dynamic>> fetchUserAppointments(int userId) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await updateAppointmentStatusUseCase(appointmentId: appointmentId, status: status, reason: reason, bankName: bankName, bankAccount: bankAccount, accountName: accountName);
-      return result;
-    } catch(e) {
-      _errorMessage = e.toString();
-      return false;
+      return await repository.fetchUserAppointments(userId);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-  Future<bool> executeRequestrefund({
-    required int appointmentId,
-    required String bankName,
-    required String bankAccount,
-    required String accountName,
-  }) async {
+  Future<List<dynamic>> fetchDoctorAppointments({required int doctorId, String? date}) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await requestRefundUseCase(appointmentId: appointmentId, bankName: bankName, bankAccount: bankAccount, accountName: accountName);
-      return result;
-    } catch(e) {
-      _errorMessage = e.toString();
-      return false;
+      return await repository.fetchDoctorAppointments(doctorId: doctorId, date: date);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-  Future<bool> executeRescheduleappointment({
-    required int appointmentId,
-    required int scheduleId,
-    required int doctorId,
-    required int hospitalId,
-    required String appointmentDate,
-    required String appointmentTime,
-    String? doctorNameSnapshot,
-    String? hospitalNameSnapshot,
-  }) async {
+  Future<bool> updateAppointmentStatus({      required int appointmentId,      required String status,      String? reason,      String? bankName,      String? bankAccount,      String? accountName,    }) async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
     try {
-      final result = await rescheduleAppointmentUseCase(appointmentId: appointmentId, scheduleId: scheduleId, doctorId: doctorId, hospitalId: hospitalId, appointmentDate: appointmentDate, appointmentTime: appointmentTime, doctorNameSnapshot: doctorNameSnapshot, hospitalNameSnapshot: hospitalNameSnapshot);
-      return result;
-    } catch(e) {
-      _errorMessage = e.toString();
-      return false;
+      return await repository.updateAppointmentStatus(appointmentId: appointmentId, status: status, reason: reason, bankName: bankName, bankAccount: bankAccount, accountName: accountName);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<bool> requestRefund({      required int appointmentId,      required String bankName,      required String bankAccount,      required String accountName,    }) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.requestRefund(appointmentId: appointmentId, bankName: bankName, bankAccount: bankAccount, accountName: accountName);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<bool> rescheduleAppointment({      required int appointmentId,      required int scheduleId,      required int doctorId,      required int hospitalId,      required String appointmentDate,      required String appointmentTime,      String? doctorNameSnapshot,      String? hospitalNameSnapshot,    }) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.rescheduleAppointment(appointmentId: appointmentId, scheduleId: scheduleId, doctorId: doctorId, hospitalId: hospitalId, appointmentDate: appointmentDate, appointmentTime: appointmentTime, doctorNameSnapshot: doctorNameSnapshot, hospitalNameSnapshot: hospitalNameSnapshot);
     } finally {
       _isLoading = false;
       notifyListeners();

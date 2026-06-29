@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/news.dart';
+import '../domain/repositories/news_repository.dart';
 
 class NewsProvider extends ChangeNotifier {
-
-  NewsProvider();
+  final NewsRepository repository;
+  
+  NewsProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
+  Future<List<dynamic>> fetchNews({int page = 1, int limit = 10}) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchNews(page: page, limit: limit);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

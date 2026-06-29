@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../service/appointment_service.dart';
 import '../../../logics/auth/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
-import '../../../service/payment_service.dart';
 import '../../../core/utils/snackbar_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../logics/appointment/providers/payment_provider.dart';
+import '../../../logics/appointment/providers/appointment_provider.dart';
 
 class Step7Payment extends StatefulWidget {
   final double bookingPrice;
@@ -63,8 +63,8 @@ class Step7Payment extends StatefulWidget {
 class _Step7PaymentState extends State<Step7Payment> {
 
 
-  final AppointmentService _appointmentService = AppointmentService();
-  final PaymentService _paymentService = PaymentService();
+  
+  
   
   String selectedPaymentMethod = 'payos';
   
@@ -138,7 +138,7 @@ class _Step7PaymentState extends State<Step7Payment> {
         final authProvider = context.read<AuthProvider>();
         final currentUser = authProvider.currentUser;
 
-        response = await _appointmentService.createAppointment(
+        response = await context.read<AppointmentProvider>().createAppointment(
           doctorId: widget.doctorId ?? 1,
           hospitalId: widget.hospitalId ?? 1,
           date: dateStr,
@@ -169,13 +169,13 @@ class _Step7PaymentState extends State<Step7Payment> {
       if ((selectedPaymentMethod == 'vnpay' || selectedPaymentMethod == 'payos') && response != null) {
         String? url;
         if (selectedPaymentMethod == 'payos') {
-          url = await _paymentService.createPayosUrl(
+          url = await context.read<PaymentProvider>().createPayosUrl(
             appointmentId: response['id'],
             amount: widget.bookingPrice,
             orderInfo: 'Thanh toan lich kham $realBookingCode'
           );
         } else {
-          url = await _paymentService.createVnpayUrl(
+          url = await context.read<PaymentProvider>().createVnpayUrl(
             appointmentId: response['id'],
             amount: widget.bookingPrice,
             orderInfo: 'Thanh toan lich kham $realBookingCode'
@@ -242,7 +242,7 @@ class _Step7PaymentState extends State<Step7Payment> {
                           style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                           onPressed: isChecking ? null : () async {
                             setVerifyState(() => isChecking = true);
-                            final paymentStatus = await _paymentService.checkPaymentStatus(response!['id']);
+                            final paymentStatus = await context.read<PaymentProvider>().checkPaymentStatus(response!['id']);
                             setVerifyState(() => isChecking = false);
                             
                             if (paymentStatus != null && paymentStatus['payment_status'] == 'completed') {

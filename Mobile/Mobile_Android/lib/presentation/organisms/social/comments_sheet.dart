@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/social_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/snackbar_helper.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/auth/providers/social_provider.dart';
+import 'package:provider/provider.dart';
 
 class CommentsSheet extends StatefulWidget {
   final int postId;
-  final SocialService socialService;
 
-  const CommentsSheet({super.key, required this.postId, required this.socialService});
+  const CommentsSheet({super.key, required this.postId});
 
   @override
   State<CommentsSheet> createState() => _CommentsSheetState();
@@ -30,7 +28,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
   }
 
   Future<void> _loadComments() async {
-    final comments = await widget.socialService.fetchComments(widget.postId);
+    final socialProvider = context.read<SocialProvider>();
+    final comments = await socialProvider.fetchComments(widget.postId);
     if (mounted) {
       setState(() {
         _comments = comments;
@@ -44,7 +43,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (text.isEmpty) return;
 
     _commentController.clear();
-    final success = await widget.socialService.commentPost(widget.postId, text);
+    final socialProvider = context.read<SocialProvider>();
+    final success = await socialProvider.commentPost(widget.postId, text);
     if (success) {
       _loadComments();
     } else {

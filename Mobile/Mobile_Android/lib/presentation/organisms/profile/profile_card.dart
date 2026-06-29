@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class ProfileCard extends StatelessWidget {
   final String displayName;

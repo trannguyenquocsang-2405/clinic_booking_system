@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
-import '../../../service/doctor_service.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../booking/booking_page.dart';
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../organisms/doctors/detailed_doctor_card.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import 'package:provider/provider.dart';
+import '../../../logics/doctor/providers/doctor_provider.dart';
 
 class SpecialtyDoctorsPage extends StatefulWidget {
   final Map<String, dynamic> category;
@@ -21,7 +19,7 @@ class SpecialtyDoctorsPage extends StatefulWidget {
 }
 
 class _SpecialtyDoctorsPageState extends State<SpecialtyDoctorsPage> {
-  final DoctorService _doctorService = DoctorService();
+  
   bool _isLoading = true;
   List<dynamic> _doctors = [];
 
@@ -36,7 +34,7 @@ class _SpecialtyDoctorsPageState extends State<SpecialtyDoctorsPage> {
     try {
       final catId = widget.category['id'] != null ? int.tryParse(widget.category['id'].toString()) : null;
       if (catId != null) {
-        final list = await _doctorService.fetchDoctors(categoryId: catId);
+        final list = await context.read<DoctorProvider>().fetchDoctors(categoryId: catId);
         if (mounted) {
           setState(() {
             _doctors = list;

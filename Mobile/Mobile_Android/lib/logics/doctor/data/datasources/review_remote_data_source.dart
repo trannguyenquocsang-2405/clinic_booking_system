@@ -1,27 +1,22 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/api_config.dart';
-import '../models/review_model.dart';
 
 abstract class ReviewRemoteDataSource {
-  Future<bool> createReview({
-    required int userId,
-    required int doctorId,
-    required int appointmentId,
-    required int rating,
-    String? comment,
-  });
-  Future<bool> updateReview({
-    required int reviewId,
-    required int rating,
-    String? comment,
-  });
+  Future<bool> createReview({      required int userId,      required int doctorId,      required int appointmentId,      required int rating,      String? comment,    });
+  Future<List<dynamic>> fetchDoctorReviews(int doctorId);
+  Future<bool> updateReview({      required int reviewId,      required int rating,      String? comment,    });
 }
+
+
+
+
 
 class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
   final Dio dio;
   ReviewRemoteDataSourceImpl(this.dio);
-
-  @override
+  
+  /// Tạo đánh giá mới cho bác sĩ
   Future<bool> createReview({
     required int userId,
     required int doctorId,
@@ -30,34 +25,77 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
     String? comment,
   }) async {
     try {
-      final response = await dio.post('${ApiConfig.baseUrl}/reviews');
+      final url = '/reviews';
+      
+      final body = {
+        'user_id': userId,
+        'doctor_id': doctorId,
+        'appointment_id': appointmentId,
+        'rating': rating,
+        'comment': comment ?? '',
+      };
+
+      print('➡️ Gửi Đánh giá lên API: $url (Body: $body)');
+      final response = await dio.post(url, data: body);
+
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data;
-        return data as bool;
+        print('✅ Đánh giá thành công!');
+        return true;
       } else {
-        throw Exception('Failed to load');
+        final errMsg = response.data['message'] ?? 'Lỗi máy chủ';
+        print('❌ Lỗi tạo đánh giá (${response.statusCode}): $errMsg');
+        return false;
       }
     } catch (e) {
-      throw Exception('Error: $e');
+      print('🔥 ReviewService createReview Error: $e');
+      return false;
     }
   }
-  @override
+
+  /// Lấy danh sách các đánh giá của Bác sĩ
+  Future<List<dynamic>> fetchDoctorReviews(int doctorId) async {
+    try {
+      final url = '/reviews/doctor/$doctorId';
+      final response = await dio.get(url);
+
+      if (response.statusCode == 200) {
+        return response.data as List<dynamic>;
+      }
+      return [];
+    } catch (e) {
+      print('🔥 ReviewService fetchDoctorReviews Error: $e');
+      return [];
+    }
+  }
+  /// Cập nhật đánh giá
   Future<bool> updateReview({
     required int reviewId,
     required int rating,
     String? comment,
   }) async {
     try {
-      final response = await dio.get('${ApiConfig.baseUrl}/reviews/$reviewId');
+      final url = '/reviews/$reviewId';
+      
+      final body = {
+        'rating': rating,
+        'comment': comment ?? '',
+      };
+
+      print('➡️ Cập nhật Đánh giá: $url (Body: $body)');
+      final response = await dio.patch(url, data: body);
+
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data;
-        return data as bool;
+        print('✅ Cập nhật đánh giá thành công!');
+        return true;
       } else {
-        throw Exception('Failed to load');
+        print('❌ Lỗi cập nhật đánh giá (${response.statusCode})');
+        return false;
       }
     } catch (e) {
-      throw Exception('Error: $e');
+      print('🔥 ReviewService updateReview Error: $e');
+      return false;
     }
   }
 }
+
 

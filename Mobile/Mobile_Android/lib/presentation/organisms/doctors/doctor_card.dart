@@ -3,7 +3,6 @@ import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 import '../../../core/utils/image_helper.dart';
 
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
 
 class DoctorCard extends StatelessWidget {
   final dynamic doctor;

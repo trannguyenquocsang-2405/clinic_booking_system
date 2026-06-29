@@ -1,4 +1,4 @@
-import '../entities/medical_record.dart';
-
 abstract class MedicalRecordRepository {
+  Future<List<dynamic>> fetchMyRecords();
+  Future<Map<String, dynamic>?> fetchRecordByAppointment(int appointmentId);
 }

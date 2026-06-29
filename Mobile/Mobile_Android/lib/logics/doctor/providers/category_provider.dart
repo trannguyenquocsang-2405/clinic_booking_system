@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
-import '../domain/entities/category.dart';
+import '../domain/repositories/category_repository.dart';
 
 class CategoryProvider extends ChangeNotifier {
-
-  CategoryProvider();
+  final CategoryRepository repository;
+  
+  CategoryProvider({required this.repository});
 
   bool _isLoading = false;
-  String? _errorMessage;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
 
+  Future<List<dynamic>> fetchCategories({int? hospitalId}) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      return await repository.fetchCategories(hospitalId: hospitalId);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }
