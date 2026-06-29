@@ -1,12 +1,10 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:clinic_booking_system/core/tokens/app_colors.dart';
-
 import 'package:flutter/material.dart';
-
-import 'package:clinic_booking_system/core/tokens/app_colors.dart';
+import '../../../logics/content/domain/entities/banner.dart';
 
 class BannerCarousel extends StatefulWidget {
-  final List<dynamic> banners;
+  final List<AppBanner> banners;
   final double screenWidth;
   final Color primaryColor;
 
@@ -44,7 +42,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           items: widget.banners.map((banner) {
             return Builder(
               builder: (BuildContext context) {
-                final String imgUrl = (banner['image_url'] ?? '').toString();
+                final String imgUrl = banner.imageUrl ?? '';
                 return Container(
                   width: widget.screenWidth,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -85,13 +83,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
                         ),
                       ),
                       // Title
-                      Positioned(
+                      const Positioned(
                         bottom: 20, // Nâng lên để nhường chỗ cho dots
                         left: 16,
                         right: 16,
                         child: Text(
-                          banner['title'] ?? 'Khuyến mãi đặc biệt',
-                          style: const TextStyle(
+                          'Khuyến mãi đặc biệt',
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -132,7 +130,6 @@ class _BannerCarouselState extends State<BannerCarousel> {
     );
   }
 }
-
 
 
 
